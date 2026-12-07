@@ -15,25 +15,26 @@ class Solution {
 public:
     ListNode* reverseBetween(ListNode* head, int left, int right) {
         // if (left == right) return head;
-        ListNode* pL1 = nullptr; // before left
+        ListNode* pBeforeLeft = nullptr;
         ListNode* pR = head;
-        while (--left) {
-            pL1 = pR;
+        while (0 < --left) {
+            pBeforeLeft = pR;
             pR = pR->next;
-            --right;
+            // --right;
         }
         ListNode* pL = pR; // at left
         ListNode* rev = pR;
-        ListNode* pR1 = pR->next; // after right
-        while (--right) {
-            rev = pR1;
-            pR1 = pR1->next;
+        ListNode* pAfterRight = pR->next;
+        right -= left + 1;
+        while (0 < --right) {
+            rev = pAfterRight;
+            pAfterRight = pAfterRight->next;
             rev->next = pR;
             pR = rev;
         }
-        pL->next = pR1;
-        if (nullptr == pL1) head = rev;
-        else pL1->next = rev;
+        pL->next = pAfterRight;
+        if (nullptr == pBeforeLeft) head = rev;
+        else pBeforeLeft->next = rev;
         return head;
     }
 };
