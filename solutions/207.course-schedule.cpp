@@ -34,6 +34,72 @@ public:
 class Solution {
 public:
     bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
+        vector<int> head(numCourses + 1);
+        vector<int> ideg(numCourses);
+        for (const auto& e: prerequisites) {
+            ++head[e[1] + 1];
+            ++ideg[e[0]];
+        }
+        exclusive_scan(head.begin(), head.end(), head.begin(), 0);
+        vector<int> ev(prerequisites.size());
+        for (const auto& e: prerequisites) {
+            ev[head[e[1] + 1]++] = e[0];
+        }
+        vector<int> cur;
+        for (int i = 0; i < numCourses; ++i) {
+            if (0 == ideg[i]) cur.push_back(i);
+        }
+        int nn = 0;
+        while (!cur.empty()) {
+            vector<int> nxt;
+            for (const int& u: cur) {
+                ++nn;
+                const int r = head[u + 1];
+                for (int j = head[u]; j < r; ++j) {
+                    int v = ev[j];
+                    if (0 == --ideg[v]) nxt.push_back(v);
+                }
+            }
+            cur = move(nxt);
+        }
+        return (nn == numCourses);
+    }
+};
+
+class Solution {
+public:
+    bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
+        vector<int> head(numCourses + 1);
+        vector<int> ideg(numCourses);
+        for (const auto& e: prerequisites) {
+            ++head[e[1] + 1];
+            ++ideg[e[0]];
+        }
+        exclusive_scan(head.begin(), head.end(), head.begin(), 0);
+        vector<int> ev(prerequisites.size());
+        for (const auto& e: prerequisites) {
+            ev[head[e[1] + 1]++] = e[0];
+        }
+        vector<int> q(numCourses);
+        int front = 0, back = 0;
+        for (int i = 0; i < numCourses; ++i) {
+            if (0 == ideg[i]) q[back++] = i;
+        }
+        while (front < back) {
+            int u = q[front++];
+            const int r = head[u + 1];
+            for (int j = head[u]; j < r; ++j) {
+                int v = ev[j];
+                if (0 == --ideg[v]) q[back++] = v;
+            }
+        }
+        return (back == numCourses);
+    }
+};
+
+class Solution {
+public:
+    bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
         vector<vector<int>> adj(numCourses);
         for (const auto& e: prerequisites) {
             adj[e[1]].push_back(e[0]);
